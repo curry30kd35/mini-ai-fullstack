@@ -303,7 +303,7 @@ export class AiService {
 
     let searchContext = '';
 
-    let kbContext = ''; // 👈 存放命中私有知识库的文本
+    let kbContext = ''; //  存放命中私有知识库的文本
 
     try {
       const kbDocs = await this.knowledgeService.searchRelevant(userId, dto.prompt);
@@ -571,9 +571,10 @@ ${currentPrompt}`;
         userId,
         isDeleted: false,
       },
-      orderBy: {
-        updatedAt: 'desc',
-      },
+      orderBy: [
+        { updatedAt: 'desc' }, // 优先按更新时间倒序
+        { id: 'desc' }         // 时间一样时，按 id 倒序（绝对稳定）
+      ],
       select: {
         id: true,
         title: true,
