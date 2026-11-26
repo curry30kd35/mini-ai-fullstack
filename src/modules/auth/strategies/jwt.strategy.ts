@@ -4,11 +4,13 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../../../prisma/prisma.service';
 
-// 定义昨天签发在 Token 中的 Payload 类型
 export interface JwtPayload {
-  sub: number; // 用户 ID
+  sub: number;
   email: string;
   role: string;
+  tv?: number; //1. 新增：Token 中携带的设备版本号
+  iat?: number;
+  exp?: number;
 }
 
 @Injectable()
@@ -18,22 +20,19 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     private readonly prisma: PrismaService,
   ) {
     super({
-      // 1. 告诉 Passport：从请求头的 Authorization: Bearer <Token> 中提取 Token
-      //   fromAuthHeaderWithScheme()可以配置任何名称，不区分大小写
       jwtFromRequest: ExtractJwt.fromAuthHeaderWithScheme('JWT'),
-      // 2. 忽略过期：必须设为 false，只要过期直接拒绝
       ignoreExpiration: false,
-      // 3. 读取我们在 .env 里配置的 JWT_SECRET 秘钥进行防伪验签
       secretOrKey: configService.get<string>('JWT_SECRET')!,
     });
   }
 
-  /**
-   * 验签通过后，Passport 会自动调用这个 validate 方法
-   * 返回的对象会被自动挂载到 Express 原生的 Request 对象上：req.user
-   */
   async validate(payload: JwtPayload) {
-    // 关键安全校验：去数据库核实该用户是否仍然存在，且未被注销/软删除
+    // 保留原有的时间截断检查
+    const minValidIat = Number(this.configService.get('JWT_MIN_IAT') || 0);
+    if (minValidIat > 0 && (!payload.iat || payload.iat < minValidIat)) {
+      throw new UnauthorizedException('安全策略已升级，请重新登录');
+    }
+
     const user = await this.prisma.user.findFirst({
       where: {
         id: payload.sub,
@@ -44,6 +43,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         email: true,
         name: true,
         role: true,
+        tokenVersion: true, //  2. 查出数据库里最新的版本号
       },
     });
 
@@ -51,7 +51,18 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       throw new UnauthorizedException('令牌有效，但对应用户不存在或已被停用！');
     }
 
-    // 这里的返回值，就是后续可以在 req.user 中拿到的对象
-    return user;
+    // 3. 【核心互踢判断】如果 Token 里的版本号和数据库里的最新版本号对不上，说明已在别处登录！
+    // (可选备注：如果你希望 demo@qq.com 多位面试官共用不互踢，只需在这行加：user.email !== 'demo@qq.com' && ...)
+    if (payload.tv === undefined || user.tokenVersion !== payload.tv) {
+      throw new UnauthorizedException('您的账号已在其他设备登录，当前会话已下线！');
+    }
+
+    // 剥离内部字段 tokenVersion，保持 req.user 干净
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+    };
   }
 }

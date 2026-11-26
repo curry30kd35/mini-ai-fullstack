@@ -58,8 +58,10 @@ export class AuthService {
   /**
    * 2. 【今日核心】用户登录验证与签发 Token
    */
+  /**
+   * 登录：每次登录成功，数据库中 tokenVersion 原子 +1，从而踢掉此前所有旧设备！
+   */
   async login(dto: LoginDto) {
-    // 步骤 1：去数据库按邮箱查找用户（同时必须过滤未被软删除的用户）
     const user = await this.prisma.user.findFirst({
       where: {
         email: dto.email,
@@ -67,38 +69,47 @@ export class AuthService {
       },
     });
 
-    // 安全准则：如果用户不存在，千万不要说“用户不存在”，统一提示“邮箱或密码错误”，防止黑客枚举撞库！
     if (!user) {
       throw new UnauthorizedException('邮箱或密码错误！');
     }
 
-    // 步骤 2：比对明文密码与数据库里的 Bcrypt 密文哈希
-    // bcrypt.compare 会自动提取密文中的盐（Salt），把明文加密后进行恒定时间哈希比对
     const isPasswordValid = await bcrypt.compare(dto.password, user.password);
-
     if (!isPasswordValid) {
       throw new UnauthorizedException('邮箱或密码错误！');
     }
 
-    // 步骤 3：组装 JWT Payload（载荷）
-    // 警告：Payload 只是 Base64 编码，任何人都能看懂，严禁存放密码等高敏信息！
+    // 【核心改造】登录验证通过后，原子性将数据库中该用户的 tokenVersion 加 1
+    const updatedUser = await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        tokenVersion: { increment: 1 },
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        tokenVersion: true,
+      },
+    });
+
+    // 把最新的版本号 tv 刻进新签发的 JWT Payload 中
     const payload = {
-      sub: user.id, // sub 是 JWT 规范标准字段，代表主体唯一标识（Subject），这里放用户 ID
-      email: user.email,
-      role: user.role,
+      sub: updatedUser.id,
+      email: updatedUser.email,
+      role: updatedUser.role,
+      tv: updatedUser.tokenVersion,
     };
 
-    // 步骤 4：使用秘钥对 Payload 进行签名并生成 Token
     const accessToken = await this.jwtService.signAsync(payload);
 
-    // 步骤 5：返回 Token 以及当前用户的非敏感基础信息
     return {
       accessToken,
       user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
+        id: updatedUser.id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        role: updatedUser.role,
       },
     };
   }

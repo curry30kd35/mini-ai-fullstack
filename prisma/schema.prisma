@@ -14,6 +14,8 @@ model User {
   role      Role     @default(USER)
    // 【新增字段】：存储 Bcrypt 密文哈希值，长度固定设为 128
   password  String @default("") @db.VarChar(128)
+  // 【新增这一行】单设备互踢版本号，每次新登录自动 +1
+  tokenVersion Int       @default(0) @map("token_version")
   isDeleted Boolean  @default(false) @map("is_deleted")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
@@ -48,7 +50,7 @@ model Tag {
   id        Int       @id @default(autoincrement())
   name      String    @unique @db.VarChar(32)
   //  核心修改：恢复必填、恢复默认值、强制指定精度为 0
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0) 
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
   posts     Post[]    @relation("posttotag")
 
   @@map("tags")

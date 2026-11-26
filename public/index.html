@@ -1146,8 +1146,11 @@
     const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
     const json = await res.json().catch(() => ({}));
 
+    // （清掉旧 Token 并优先透传后端的“已在其他设备登录”真实报错！）：
     if (res.status === 401) {
-      openAuthModal('登录状态已失效，请重新登录');
+      state.token = '';
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      openAuthModal(json.message || '登录状态已失效，请重新登录');
       throw new Error(json.message || '未登录或 Token 已过期');
     }
 
@@ -1503,7 +1506,11 @@
 
       if (!response.ok) {
         const errJson = await response.json().catch(() => ({}));
-        if (response.status === 401) openAuthModal('Token 已失效，请重新登录');
+        if (response.status === 401) {
+          state.token = '';
+          localStorage.removeItem(TOKEN_STORAGE_KEY);
+          openAuthModal(errJson.message || 'Token 已失效，请重新登录');
+        }
         if (response.status === 429) throw new Error('触发限流保护：每分钟最多发送 6 次请求，请稍歇片刻再试！');
         throw new Error(errJson.message || `HTTP 异常 (${response.status})`);
       }
