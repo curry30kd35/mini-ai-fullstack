@@ -26,6 +26,8 @@ model User {
   promptTemplates PromptTemplate[]
   // 【新增这一行】建立用户与知识库文档的 1:N 关联
   knowledgeDocs   KnowledgeDoc[]
+  // 【新增这一行】
+  shortLinks      ShortLink[]
 
   @@map("users")
 }
@@ -137,4 +139,46 @@ model KnowledgeDoc {
 
   @@index([userId])
   @@map("knowledge_docs")
+}
+
+// ==================== 外链短链与卡片配置表 ====================
+model ShortLink {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique @db.VarChar(32)       // 短码，如 "jingjing" -> 访问 /s/jingjing
+  title        String   @db.VarChar(64)               // 卡片主标题，如 "👉这里找到静静"
+  description  String   @db.VarChar(160)              // 卡片副标题，如 "体态评估+贴心指导"
+  coverImage   String   @db.VarChar(500) @map("cover_image") // 卡片封面图 HTTPS URL
+  channel      String   @default("douyin_group") @db.VarChar(32) // 投放渠道：douyin_group / douyin_dm / xiaohongshu
+  jumpType     String   @default("wechat_pool") @map("jump_type") @db.VarChar(32) // wechat_pool(个微轮询) | wecom_url(企微获客链接)
+  wecomUrl     String?  @db.VarChar(500) @map("wecom_url")       // 企业微信获客助手/小程序外链地址
+  wechatPool   Json     @map("wechat_pool")           // 客服微信号分流池：[{"wechatId":"wx_01","nickname":"静静助理1","qrUrl":"..."}]
+  rotateIndex  Int      @default(0) @map("rotate_index") // 原子轮询计数器，保证多客服均匀分流防封号
+  backupDomain String?  @db.VarChar(255) @map("backup_domain")   // 备用隔离域名（选填，用于防风控域名热切换）
+  isActive     Boolean  @default(true) @map("is_active")         // 一键开关，风控紧急熔断
+  userId       Int      @map("user_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events LinkEvent[]
+
+  @@index([userId])
+  @@map("short_links")
+}
+
+// ==================== 全链路漏斗埋点事件表 ====================
+model LinkEvent {
+  id             Int      @id @default(autoincrement())
+  shortLinkId    Int      @map("short_link_id")
+  eventType      String   @db.VarChar(32) @map("event_type")       // 'pv'(打开落地页) | 'copy_wechat'(复制微信号) | 'jump_click'(点击唤起微信/企微)
+  assignedWechat String?  @db.VarChar(64) @map("assigned_wechat")  // 本次分流命中的客服微信号
+  clientEnv      String   @default("browser") @db.VarChar(32) @map("client_env") // douyin | wechat | ios | android | pc
+  ip             String?  @db.VarChar(64)
+  userAgent      String?  @db.VarChar(500) @map("user_agent")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  shortLink ShortLink @relation(fields: [shortLinkId], references: [id], onDelete: Cascade)
+
+  @@index([shortLinkId, eventType, createdAt])
+  @@map("link_events")
 }

@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>外链短链 & 私域转化中台（Douyin Card & Funnel）</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --green: #07c160;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    .navbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand-tag {
+      font-size: 11px;
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+    .nav-right { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .btn-nav {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      text-decoration: none;
+    }
+    .btn-nav:hover { background: #334155; }
+
+    .container { max-width: 1240px; margin: 24px auto; padding: 0 18px; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 24px; font-weight: 700; color: var(--text); }
+    .stat-sub { font-size: 11.5px; color: var(--green); margin-top: 4px; }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title { font-size: 16px; font-weight: 700; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      outline: none;
+      font-family: inherit;
+      background: #fff;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--primary); }
+    .form-input:disabled { background: #f1f5f9; color: #64748b; }
+
+    .risk-alert {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #b45309;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .err-alert {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 12.5px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pool-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .pool-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-preset { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 12px; }
+    .btn-danger-sm { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; padding: 6px 10px; font-size: 12px; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .phone-sim {
+      background: #ededed;
+      border-radius: 18px;
+      border: 6px solid #1e293b;
+      padding: 14px;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+    }
+    .phone-topbar {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #dcdcdc;
+    }
+    .chat-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .sim-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sim-msg-col { flex: 1; min-width: 0; }
+    .sim-sender { font-size: 11px; color: #64748b; margin-bottom: 4px; }
+    .sim-red-bubble {
+      background: #e11d48;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      display: inline-block;
+    }
+    .douyin-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      max-width: 290px;
+    }
+    .douyin-card-img {
+      width: 66px;
+      height: 66px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+    .douyin-card-body { flex: 1; min-width: 0; }
+    .douyin-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .douyin-card-sub {
+      font-size: 11.5px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .og-code-box {
+      margin-top: 14px;
+      background: #0f172a;
+      color: #93c5fd;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    .link-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .link-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .link-meta { display: flex; gap: 12px; align-items: center; }
+    .link-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+    .short-url-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .short-url-chip {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 12.5px;
+      border: 1px solid #bfdbfe;
+    }
+    .status-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .status-tag.on { background: #dcfce7; color: #166534; }
+    .status-tag.off { background: #fee2e2; color: #991b1b; }
+
+    .funnel-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .funnel-cell span { display: block; font-size: 11px; color: var(--muted); }
+    .funnel-cell strong { font-size: 16px; color: #0f172a; }
+    .dist-row {
+      font-size: 12px;
+      color: #475569;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 400px;
+      padding: 22px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .summary-grid, .funnel-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .form-row, .pool-item { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="brand">
+      <span>🔗 外链短链与私域直达中台</span>
+      <span class="brand-tag">OG 资讯伪装 · 企微/小程序直跳 · 2.5s超时兜底 · 漏斗归因</span>
+    </div>
+    <div class="nav-right">
+      <span id="navUserInfo" style="color: #94a3b8;">未登录</span>
+      <button class="btn-nav" id="openAuthBtn">登录 / 切换账号</button>
+      <a class="btn-nav" href="/">AI 工作台</a>
+      <a class="btn-nav" href="/docs" target="_blank">Swagger 文档</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">已配置活跃外链</div>
+        <div class="stat-val" id="sumLinks">0</div>
+        <div class="stat-sub">支持动态改卡片/一键熔断</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">落地页真实到达 (PV)</div>
+        <div class="stat-val" id="sumPv">0</div>
+        <div class="stat-sub">已过滤平台爬虫虚假抓卡</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">点击唤起企微/复制动作</div>
+        <div class="stat-val" id="sumActions">0</div>
+        <div class="stat-sub">含企微渠道归因 & 兜底复制</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">整体链路转化率</div>
+        <div class="stat-val" id="sumRate">0%</div>
+        <div class="stat-sub">真实到达 -> 唤起添加动作</div>
+      </div>
+    </section>
+
+    <section class="workspace-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title" id="formHeaderTitle">✨ 创建合规抗风控外链卡片</span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-preset" id="fillPresetBtn">✨ 一键填入合规资讯卡片示例</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelEditBtn" style="display: none;">取消编辑</button>
+          </div>
+        </div>
+
+        <div class="err-alert" id="formError"></div>
+        <div class="risk-alert" id="riskAlert"></div>
+        <input type="hidden" id="editingId" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">自定义短码（选填，留空随机生成）</label>
+            <input type="text" class="form-input" id="fCode" placeholder="如：sport2026（生成 /s/sport2026）" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">投放渠道归因（自动拼入企微参数）</label>
+            <select class="form-select" id="fChannel">
+              <option value="douyin_group">抖音粉丝群卡片</option>
+              <option value="douyin_dm">抖音私信卡片</option>
+              <option value="xiaohongshu">小红书私域</option>
+              <option value="other">其他公域渠道</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">卡片主标题（og:title，严禁敏感词）*</label>
+            <input type="text" class="form-input" id="fTitle" placeholder="如：2026冬季体态科学评估指南" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">卡片副标题（og:description）*</label>
+            <input type="text" class="form-input" id="fDesc" placeholder="如：官方健康运动资讯 · 专属顾问解读" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>封面图 URL（og:image，需 HTTPS 方图）*</span>
+            <span style="font-weight: 400; color: #64748b;">建议放 public/covers/jingjing.jpg</span>
+          </label>
+          <input type="text" class="form-input" id="fCover" value="/covers/jingjing.jpg" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">核心跳转协议（直达企业加好友页）</label>
+            <select class="form-select" id="fJumpType">
+              <option value="wecom_url">企微「获客助手」直连 (work.weixin.qq.com/ca/...)</option>
+              <option value="wxa_link">微信小程序 URL Link / Scheme 跳板</option>
+              <option value="wechat_pool">多顾问口令轮询兜底（无企微资质时）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">备用隔离二级域名（防单域风控）</label>
+            <input type="text" class="form-input" id="fBackupDomain" placeholder="如：https://jump2.yourdomain.com" />
+          </div>
+        </div>
+
+        <div class="form-group" id="wecomGroup">
+          <label class="form-label" id="targetUrlLabel">企微获客助手链接（直接拉起企业微信名片加好友）*</label>
+          <input type="text" class="form-input" id="fWecomUrl" placeholder="https://work.weixin.qq.com/ca/xxxxxxxxxx" />
+        </div>
+
+        <div class="pool-box" id="poolGroup">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong style="font-size: 13px;">🛡️ 顾问服务池（作兜底展示 & 唤醒超时后轮询分流）</strong>
+            <button type="button" class="btn btn-outline btn-sm" id="addPoolRowBtn">＋ 增加备用顾问</button>
+          </div>
+          <div id="poolContainer"></div>
+        </div>
+
+        <button type="button" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 11px;" id="saveLinkBtn">
+          🚀 保存并生成防风控外链
+        </button>
+      </div>
+
+      <!-- 右侧：抖音卡片实时预览 -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">📱 抖音粉丝群卡片实时预览</span>
+          <span style="font-size: 11.5px; color: var(--muted);">中性资讯伪装 · 0 违禁词</span>
+        </div>
+
+        <div class="phone-sim">
+          <div class="phone-topbar">抖音粉丝群 (386)</div>
+          <div class="chat-row">
+            <div class="sim-avatar">助</div>
+            <div class="sim-msg-col">
+              <div class="sim-sender">小助理（官方资讯）</div>
+              <div class="sim-red-bubble">👆 想要查看完整评估指南与领取专属门店体验券，点下方卡片进入！</div>
+            </div>
+          </div>
+
+          <div class="chat-row">
+            <div class="sim-avatar">助</div>
+            <div class="sim-msg-col">
+              <div class="sim-sender">小助理（官方资讯）</div>
+              <div class="douyin-card">
+                <img class="douyin-card-img" id="previewImg" src="/covers/jingjing.jpg" onerror="this.style.background='#cbd5e1'" alt="封面" />
+                <div class="douyin-card-body">
+                  <div class="douyin-card-title" id="previewTitle">2026冬季运动穿搭与体态指南</div>
+                  <div class="douyin-card-sub">
+                    <span>🔗</span>
+                    <span id="previewDesc">官方运动资讯 · 在线咨询领券</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="og-code-box" id="ogCodePreview"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="panel-title">📊 外链列表 & 实时转化漏斗看板</span>
+        <button type="button" class="btn btn-outline btn-sm" id="refreshListBtn">🔄 刷新最新埋点数据</button>
+      </div>
+      <div id="linksListContainer">
+        <div style="text-align: center; color: var(--muted); padding: 30px;">请先登录后查看或创建外链</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 二维码弹窗 -->
+  <div class="modal-mask" id="qrModal">
+    <div class="modal" style="text-align: center;">
+      <h3 style="margin-bottom: 8px;" id="qrModalTitle">扫码测试跨端跳转</h3>
+      <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 16px;">可用手机浏览器、微信或抖音“扫一扫”直接打开验证</p>
+      <div id="qrCodeBox" style="display: inline-block; padding: 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px;"></div>
+      <div id="qrUrlText" style="font-size: 12px; color: var(--primary); word-break: break-all; margin-bottom: 16px;"></div>
+      <button class="btn btn-outline" style="width: 100%; justify-content: center;" onclick="document.getElementById('qrModal').classList.remove('open')">关闭</button>
+    </div>
+  </div>
+
+  <!-- 登录弹窗 -->
+  <div class="modal-mask" id="authModal">
+    <div class="modal">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <h3>账号登录（共用系统账号）</h3>
+        <button style="background:none;border:none;font-size:20px;cursor:pointer;" onclick="document.getElementById('authModal').classList.remove('open')">&times;</button>
+      </div>
+      <div class="err-alert" id="authError"></div>
+      <div class="form-group">
+        <label class="form-label">邮箱</label>
+        <input type="email" class="form-input" id="loginEmail" placeholder="例如：demo@qq.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码</label>
+        <input type="password" class="form-input" id="loginPwd" placeholder="至少 6 位密码" />
+      </div>
+      <div style="display: flex; gap: 8px; flex-direction: column;">
+        <button class="btn btn-primary" style="justify-content: center;" id="doLoginBtn">立即登录</button>
+        <button class="btn btn-preset" style="justify-content: center;" id="fillDemoLoginBtn">🔑 一键填入演示账号（demo@qq.com / 123456）</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const API_BASE = '/api/v3';
+  const AUTH_PREFIX = 'jwt ';
+  const TOKEN_KEY = 'mini_ai_token';
+
+  // 白帽合规风控词库：绝不允许在卡片标题和副标题中出现诱导/跳转/微信相关高危词！
+  const SENSITIVE_WORDS = [
+    '微信', 'weixin', 'vx', 'VX', '加V', '加v', 'V信', '扫码', '跳转',
+    '瘦5斤', '减肥', '包治', '神效', '免费领', '最棒', '第一'
+  ];
+
+  let state = {
+    token: localStorage.getItem(TOKEN_KEY) || '',
+    user: null,
+    links: [],
+  };
+
+  async function api(path, options = {}) {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(state.token ? { Authorization: `${AUTH_PREFIX}${state.token}` } : {}),
+        ...(options.headers || {}),
+      },
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      state.token = '';
+      localStorage.removeItem(TOKEN_KEY);
+      openAuthModal(json.message || '请先登录后管理外链');
+      throw new Error(json.message || '未授权');
+    }
+    if (!res.ok || (json.code && json.code >= 400)) {
+      throw new Error(json.message || `请求失败 (${res.status})`);
+    }
+    return json.data !== undefined ? json.data : json;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function updateLivePreview() {
+    const title = document.getElementById('fTitle').value.trim() || '2026冬季运动穿搭与体态指南';
+    const desc = document.getElementById('fDesc').value.trim() || '官方运动资讯 · 在线咨询领券';
+    const cover = document.getElementById('fCover').value.trim() || '/covers/jingjing.jpg';
+    const code = document.getElementById('fCode').value.trim() || 'sport2026';
+
+    document.getElementById('previewTitle').textContent = title;
+    document.getElementById('previewDesc').textContent = desc;
+    document.getElementById('previewImg').src = cover;
+
+    const fullImg = cover.startsWith('http') ? cover : `${window.location.origin}${cover.startsWith('/') ? '' : '/'}${cover}`;
+    const fullUrl = `${window.location.origin}/s/${code}`;
+
+    document.getElementById('ogCodePreview').textContent =
+`<!-- NestJS SSR 动态注入的无敏词卡片元数据 -->
+<meta property="og:type" content="article" />
+<meta property="og:title" content="${title}" />
+<meta property="og:description" content="${desc}" />
+<meta property="og:image" content="${fullImg}" />
+<meta property="og:url" content="${fullUrl}" />`;
+
+    const lowerAll = (title + ' ' + desc).toLowerCase();
+    const hitWords = SENSITIVE_WORDS.filter(w => lowerAll.includes(w.toLowerCase()));
+    const alertEl = document.getElementById('riskAlert');
+    if (hitWords.length > 0) {
+      alertEl.style.display = 'block';
+      alertEl.textContent = `🚨 拦截预警：卡片文案命中高危风控词【${hitWords.join('、')}】！在抖音私信/粉丝群极易触发外链拦截或限流，请立即改为中性资讯词汇！`;
+    } else {
+      alertEl.style.display = 'none';
+    }
+  }
+
+  function addPoolRow(wechatId = '', nickname = '', qrUrl = '') {
+    const container = document.getElementById('poolContainer');
+    const row = document.createElement('div');
+    row.className = 'pool-item';
+    row.innerHTML = `
+      <input type="text" class="form-input p-wx" placeholder="顾问服务号/口令 (必填)" value="${escapeHtml(wechatId)}" />
+      <input type="text" class="form-input p-nick" placeholder="顾问昵称 (如: 专属顾问1号)" value="${escapeHtml(nickname)}" />
+      <input type="text" class="form-input p-qr" placeholder="兜底名片图URL (选填)" value="${escapeHtml(qrUrl)}" />
+      <button type="button" class="btn btn-danger-sm" onclick="this.parentElement.remove()">删</button>
+    `;
+    container.appendChild(row);
+  }
+
+  function readPoolRows() {
+    const items = [];
+    document.querySelectorAll('#poolContainer .pool-item').forEach(row => {
+      const wechatId = row.querySelector('.p-wx').value.trim();
+      const nickname = row.querySelector('.p-nick').value.trim();
+      const qrUrl = row.querySelector('.p-qr').value.trim();
+      if (wechatId) {
+        items.push({ wechatId, ...(nickname ? { nickname } : {}), ...(qrUrl ? { qrUrl } : {}) });
+      }
+    });
+    return items;
+  }
+
+  function toggleJumpTypeUI() {
+    const type = document.getElementById('fJumpType').value;
+    const wecomGroup = document.getElementById('wecomGroup');
+    const label = document.getElementById('targetUrlLabel');
+    const input = document.getElementById('fWecomUrl');
+
+    if (type === 'wecom_url') {
+      wecomGroup.style.display = 'block';
+      label.textContent = '企微获客助手链接（直接拉起企业名片加好友页）*';
+      input.placeholder = 'https://work.weixin.qq.com/ca/xxxxxxxxxx';
+    } else if (type === 'wxa_link') {
+      wecomGroup.style.display = 'block';
+      label.textContent = '微信小程序 URL Link (https://wxaurl.cn/...) 或 URL Scheme *';
+      input.placeholder = 'https://wxaurl.cn/xxxxxx 或 weixin://dl/business/?t=xxx';
+    } else {
+      wecomGroup.style.display = 'none';
+    }
+    // 兜底池始终显示，即使选了企微/小程序也可在2.5秒唤醒超时时兜底展示！
+    document.getElementById('poolGroup').style.display = 'block';
+  }
+
+  function fillPresetDemo() {
+    if (!document.getElementById('editingId').value) {
+      document.getElementById('fCode').value = 'sport2026';
+    }
+    document.getElementById('fChannel').value = 'douyin_group';
+    document.getElementById('fTitle').value = '2026冬季运动穿搭与体态指南';
+    document.getElementById('fDesc').value = '官方运动资讯 · 在线咨询领券';
+    document.getElementById('fCover').value = '/covers/jingjing.jpg';
+    document.getElementById('fJumpType').value = 'wecom_url';
+    document.getElementById('fWecomUrl').value = 'https://work.weixin.qq.com/ca/cawcde25aa258fb9f9';
+    toggleJumpTypeUI();
+
+    document.getElementById('poolContainer').innerHTML = '';
+    addPoolRow('taobo_vip_01', '滔搏运动官方顾问1号', '');
+    addPoolRow('taobo_vip_02', '滔搏运动官方顾问2号', '');
+    updateLivePreview();
+  }
+
+  function resetForm() {
+    document.getElementById('editingId').value = '';
+    document.getElementById('formHeaderTitle').textContent = '✨ 创建合规抗风控外链卡片';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+    document.getElementById('fCode').disabled = false;
+    document.getElementById('fCode').value = '';
+    document.getElementById('fTitle').value = '';
+    document.getElementById('fDesc').value = '';
+    document.getElementById('fCover').value = '/covers/jingjing.jpg';
+    document.getElementById('fJumpType').value = 'wecom_url';
+    document.getElementById('fWecomUrl').value = '';
+    document.getElementById('fBackupDomain').value = '';
+    toggleJumpTypeUI();
+    document.getElementById('poolContainer').innerHTML = '';
+    addPoolRow('', '', '');
+    document.getElementById('formError').style.display = 'none';
+    updateLivePreview();
+  }
+
+  function editLink(id) {
+    const item = state.links.find(l => l.id === id);
+    if (!item) return;
+    document.getElementById('editingId').value = item.id;
+    document.getElementById('formHeaderTitle').textContent = `✏️ 修改卡片配置 (/s/${item.code})`;
+    document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+    document.getElementById('fCode').value = item.code;
+    document.getElementById('fCode').disabled = true;
+    document.getElementById('fChannel').value = item.channel;
+    document.getElementById('fTitle').value = item.title;
+    document.getElementById('fDesc').value = item.description;
+    document.getElementById('fCover').value = item.coverImage;
+    document.getElementById('fJumpType').value = item.jumpType;
+    document.getElementById('fWecomUrl').value = item.wecomUrl || '';
+    document.getElementById('fBackupDomain').value = item.backupDomain || '';
+    toggleJumpTypeUI();
+
+    document.getElementById('poolContainer').innerHTML = '';
+    const pool = Array.isArray(item.wechatPool) ? item.wechatPool : [];
+    if (pool.length === 0) addPoolRow();
+    else pool.forEach(p => addPoolRow(p.wechatId, p.nickname || '', p.qrUrl || ''));
+
+    updateLivePreview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function saveLink() {
+    const errEl = document.getElementById('formError');
+    errEl.style.display = 'none';
+
+    const editId = document.getElementById('editingId').value;
+    const code = document.getElementById('fCode').value.trim();
+    const channel = document.getElementById('fChannel').value;
+    const title = document.getElementById('fTitle').value.trim();
+    const description = document.getElementById('fDesc').value.trim();
+    const coverImage = document.getElementById('fCover').value.trim();
+    const jumpType = document.getElementById('fJumpType').value;
+    const wecomUrl = document.getElementById('fWecomUrl').value.trim();
+    const backupDomain = document.getElementById('fBackupDomain').value.trim();
+    const wechatPool = readPoolRows();
+
+    if (!title || !description || !coverImage) {
+      errEl.textContent = '请填写完整的卡片标题、副标题和封面图片链接';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const payload = {
+      title,
+      description,
+      coverImage,
+      channel,
+      jumpType,
+      wechatPool,
+      ...(wecomUrl ? { wecomUrl } : {}),
+      ...(backupDomain ? { backupDomain } : {}),
+      ...(!editId && code ? { code } : {}),
+    };
+
+    try {
+      if (editId) {
+        await api(`/links/${editId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+      } else {
+        await api('/links', { method: 'POST', body: JSON.stringify(payload) });
+      }
+      resetForm();
+      await loadLinks();
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.style.display = 'block';
+    }
+  }
+
+  async function toggleActive(id, currentActive) {
+    try {
+      await api(`/links/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive: !currentActive }),
+      });
+      await loadLinks();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  async function removeLink(id) {
+    if (!confirm('确定删除该短链及所有历史埋点记录吗？')) return;
+    try {
+      await api(`/links/${id}`, { method: 'DELETE' });
+      await loadLinks();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  async function loadLinks() {
+    const list = await api('/links');
+    state.links = Array.isArray(list) ? list : [];
+    renderSummary();
+    renderLinksList();
+  }
+
+  function renderSummary() {
+    let pv = 0, actions = 0, activeCount = 0;
+    state.links.forEach(l => {
+      if (l.isActive) activeCount++;
+      pv += l.stats.pv;
+      actions += (l.stats.copyCount + l.stats.jumpCount);
+    });
+    document.getElementById('sumLinks').textContent = activeCount;
+    document.getElementById('sumPv').textContent = pv;
+    document.getElementById('sumActions').textContent = actions;
+    document.getElementById('sumRate').textContent = pv > 0 ? `${((actions / pv) * 100).toFixed(1)}%` : '0%';
+  }
+
+  function renderLinksList() {
+    const box = document.getElementById('linksListContainer');
+    if (state.links.length === 0) {
+      box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:30px;">暂无外链，快点击上方「✨ 一键填入合规资讯卡片示例」创建一个！</div>`;
+      return;
+    }
+
+    const modeMap = {
+      wecom_url: '企微获客直连',
+      wxa_link: '小程序跳板',
+      wechat_pool: '顾问池轮询',
+    };
+
+    box.innerHTML = state.links.map(l => {
+      const shortUrl = `${window.location.origin}/s/${l.code}`;
+      const csText = Object.entries(l.stats.csDistribution || {}).map(([k, v]) => `${k}: ${v}次`).join(' | ') || '暂无分流记录';
+      const envText = Object.entries(l.stats.envBreakdown || {}).map(([k, v]) => `${k}: ${v}`).join(' / ') || '暂无';
+
+      return `
+        <div class="link-card">
+          <div class="link-top">
+            <div class="link-meta">
+              <img class="link-thumb" src="${escapeHtml(l.coverImage)}" onerror="this.style.background='#e2e8f0'" />
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong>${escapeHtml(l.title)}</strong>
+                  <span class="status-tag ${l.isActive ? 'on' : 'off'}">${l.isActive ? '运行中' : '已熔断'}</span>
+                  <span style="font-size:11px;color:#2563eb;background:#eff6ff;padding:1px 6px;border-radius:4px;">${modeMap[l.jumpType] || l.jumpType}</span>
+                  <span style="font-size:11px;color:#64748b;">[${escapeHtml(l.channel)}]</span>
+                </div>
+                <div style="font-size:12px;color:#64748b;margin-top:2px;">${escapeHtml(l.description)}</div>
+                <div class="short-url-row">
+                  <span class="short-url-chip">${escapeHtml(shortUrl)}</span>
+                  <button class="btn btn-outline btn-sm" onclick="copyText('${escapeHtml(shortUrl)}')">📋 复制短链</button>
+                  <a class="btn btn-outline btn-sm" href="/s/${escapeHtml(l.code)}" target="_blank" style="text-decoration:none;">🔗 打开落地页</a>
+                  <button class="btn btn-outline btn-sm" onclick="showQr('${escapeHtml(l.title)}', '${escapeHtml(shortUrl)}')">📱 扫码测试</button>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="editLink(${l.id})">✏️ 修改</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleActive(${l.id}, ${l.isActive})">${l.isActive ? '⏸️ 熔断' : '▶️ 恢复'}</button>
+              <button class="btn btn-danger-sm" onclick="removeLink(${l.id})">🗑️ 删除</button>
+            </div>
+          </div>
+
+          <div class="funnel-bar">
+            <div class="funnel-cell"><span>1. 真实到达 (PV)</span><strong>${l.stats.pv}</strong></div>
+            <div class="funnel-cell"><span>2. 兜底复制次数</span><strong>${l.stats.copyCount}</strong></div>
+            <div class="funnel-cell"><span>3. 唤起加微点击</span><strong>${l.stats.jumpCount}</strong></div>
+            <div class="funnel-cell"><span>综合意向转化率</span><strong style="color:var(--green);">${l.stats.conversionRate}%</strong></div>
+          </div>
+
+          <div class="dist-row">
+            <span>🔄 <strong>顾问分流分配：</strong>${escapeHtml(csText)}</span>
+            <span>📲 <strong>客户端环境：</strong>${escapeHtml(envText)}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function copyText(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      alert('✅ 短链已复制：' + text);
+    }).catch(() => {
+      prompt('请手动复制以下短链：', text);
+    });
+  }
+
+  function showQr(title, url) {
+    document.getElementById('qrModalTitle').textContent = title;
+    document.getElementById('qrUrlText').textContent = url;
+    const box = document.getElementById('qrCodeBox');
+    box.innerHTML = '';
+
+    try {
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(box, { text: url, width: 180, height: 180 });
+      } else {
+        box.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}" width="180" height="180" alt="QR" />`;
+      }
+    } catch {
+      box.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}" width="180" height="180" alt="QR" />`;
+    }
+    document.getElementById('qrModal').classList.add('open');
+  }
+
+  function openAuthModal(msg = '') {
+    const errEl = document.getElementById('authError');
+    if (msg) {
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+    } else {
+      errEl.style.display = 'none';
+    }
+    document.getElementById('authModal').classList.add('open');
+  }
+
+  async function init() {
+    addPoolRow();
+    toggleJumpTypeUI();
+    updateLivePreview();
+    if (!state.token) {
+      openAuthModal();
+      return;
+    }
+    try {
+      const profile = await api('/auth/profile');
+      state.user = profile.user;
+      document.getElementById('navUserInfo').textContent = `👤 ${state.user.name || state.user.email}`;
+      await loadLinks();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  document.getElementById('doLoginBtn').addEventListener('click', async () => {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPwd').value.trim();
+    const errEl = document.getElementById('authError');
+    errEl.style.display = 'none';
+
+    try {
+      const data = await api('/auth/login', {
+        method: 'POST',
+        headers: { Authorization: '' },
+        body: JSON.stringify({ email, password }),
+      });
+      state.token = data.accessToken;
+      localStorage.setItem(TOKEN_KEY, state.token);
+      document.getElementById('authModal').classList.remove('open');
+      await init();
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.style.display = 'block';
+    }
+  });
+
+  document.getElementById('fillDemoLoginBtn').addEventListener('click', () => {
+    document.getElementById('loginEmail').value = 'demo@qq.com';
+    document.getElementById('loginPwd').value = '123456';
+  });
+
+  document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal());
+  document.getElementById('fJumpType').addEventListener('change', toggleJumpTypeUI);
+  document.getElementById('addPoolRowBtn').addEventListener('click', () => addPoolRow());
+  document.getElementById('fillPresetBtn').addEventListener('click', fillPresetDemo);
+  document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+  document.getElementById('saveLinkBtn').addEventListener('click', saveLink);
+  document.getElementById('refreshListBtn').addEventListener('click', loadLinks);
+
+  ['fCode', 'fTitle', 'fDesc', 'fCover'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateLivePreview);
+  });
+
+  init();
+</script>
+</body>
+</html>

@@ -18,6 +18,7 @@ import { TasksService } from './common/tasks.service';
 import { AiModule } from './modules/ai/ai.module';
 import { PromptModule } from './modules/prompt/prompt.module';
 import { KnowledgeModule } from './modules/knowledge/knowledge.module';
+import { ShortLinkModule } from './modules/short-link/short-link.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { KnowledgeModule } from './modules/knowledge/knowledge.module';
     PostModule,
     ArticleModule,
     AuthModule,
+    ShortLinkModule,
     // 配置限流规则：60秒内最多20次
     ThrottlerModule.forRoot([
       {
